@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@nisoku/saikuro": "file:../../../Build/adapters/typescript",
-    "ws": "^8.18.3"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
