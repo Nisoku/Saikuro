@@ -22,6 +22,8 @@ on:
       - "tools/xtask/**"
       - "tools/tools.toml"
       - ".github/workflows/security.yml"
+  merge_group:
+    types: [checks_requested]
   schedule:
     # Nightly on Mondays at 07:00 UTC
     - cron: "0 7 * * 1"

@@ -24,6 +24,8 @@ on:
       - "rust-toolchain.toml"
       - "Justfile"
       - ".github/workflows/gates.yml"
+  merge_group:
+    types: [checks_requested]
 
 concurrency:
   group: gates-${{ github.workflow }}-${{ github.ref }}

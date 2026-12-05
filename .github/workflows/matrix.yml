@@ -26,6 +26,8 @@ on:
       - "rust-toolchain.toml"
       - "Justfile"
       - ".github/workflows/matrix.yml"
+  merge_group:
+    types: [checks_requested]
 
 concurrency:
   group: matrix-${{ github.workflow }}-${{ github.ref }}

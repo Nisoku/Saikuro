@@ -32,6 +32,8 @@ on:
       - ".github/workflows/rust.yml"
       - "vendor/binaryen"
       - ".gitmodules"
+  merge_group:
+    types: [checks_requested]
 
 concurrency:
   group: rust-${{ github.workflow }}-${{ github.ref }}
