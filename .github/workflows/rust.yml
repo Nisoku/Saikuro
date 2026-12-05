@@ -144,8 +144,12 @@ jobs:
           targets: wasm32-unknown-unknown,wasm32-wasip1,wasm32-wasip2,thumbv6m-none-eabi,thumbv7m-none-eabi,thumbv8m.main-none-eabihf,riscv32imac-unknown-none-elf,riscv32imc-unknown-none-elf,aarch64-unknown-none
       - name: Install QEMU system emulators
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y qemu-system-arm qemu-system-misc
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-system-misc qemu-system-common qemu-system-data
+          command -v qemu-system-arm
+          command -v qemu-system-riscv32
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: Cargo.toml
