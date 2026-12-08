@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Collections;
 using MessagePack;
 
@@ -8,19 +7,31 @@ internal static class MsgpackHelper
 {
     internal static byte[] Encode(Dictionary<string, object?> obj)
     {
-        var buffer = new ArrayBufferWriter<byte>();
-        var writer = new MessagePackWriter(buffer);
-        WriteObject(ref writer, obj);
-        writer.Flush();
-        return buffer.WrittenSpan.ToArray();
+        var writer = new MessagePackWriter();
+        try
+        {
+            WriteObject(ref writer, obj);
+            return writer.ToArray();
+        }
+        finally
+        {
+            writer.Dispose();
+        }
     }
 
     internal static Dictionary<string, object?> Decode(ReadOnlyMemory<byte> bytes)
     {
         var reader = new MessagePackReader(bytes);
-        var result = ReadObject(ref reader);
-        return result as Dictionary<string, object?>
-            ?? throw new InvalidDataException("MessagePack root is not a map");
+        try
+        {
+            var result = ReadObject(ref reader);
+            return result as Dictionary<string, object?>
+                ?? throw new InvalidDataException("MessagePack root is not a map");
+        }
+        finally
+        {
+            reader.Dispose();
+        }
     }
 
     private static void WriteObject(ref MessagePackWriter writer, object? value)
@@ -34,43 +45,43 @@ internal static class MsgpackHelper
         switch (value)
         {
             case string s:
-                writer.Write(s);
+                writer.WriteString(s);
                 return;
             case bool b:
-                writer.Write(b);
+                writer.WriteBoolean(b);
                 return;
             case int n:
-                writer.Write(n);
+                writer.WriteInt32(n);
                 return;
             case long n:
-                writer.Write(n);
+                writer.WriteInt64(n);
                 return;
             case short n:
-                writer.Write(n);
+                writer.WriteInt16(n);
                 return;
             case byte n:
-                writer.Write(n);
+                writer.WriteByte(n);
                 return;
             case sbyte n:
-                writer.Write(n);
+                writer.WriteSByte(n);
                 return;
             case ushort n:
-                writer.Write(n);
+                writer.WriteUInt16(n);
                 return;
             case uint n:
-                writer.Write(n);
+                writer.WriteUInt32(n);
                 return;
             case ulong n:
-                writer.Write(n);
+                writer.WriteUInt64(n);
                 return;
             case float f:
-                writer.Write(f);
+                writer.WriteSingle(f);
                 return;
             case double d:
-                writer.Write(d);
+                writer.WriteDouble(d);
                 return;
             case byte[] bin:
-                writer.Write(bin);
+                writer.WriteBinary(bin);
                 return;
         }
 
@@ -104,7 +115,10 @@ internal static class MsgpackHelper
         switch (reader.NextMessagePackType)
         {
             case MessagePackType.Nil:
-                reader.ReadNil();
+                if (!reader.TryReadNil())
+                {
+                    throw new MessagePackSerializationException("Expected a nil value");
+                }
                 return null;
 
             case MessagePackType.Boolean:
@@ -114,7 +128,11 @@ internal static class MsgpackHelper
                 return reader.ReadInt64();
 
             case MessagePackType.Float:
-                return reader.NextCode == MessagePackCode.Float32
+                if (!reader.TryPeek(out var code))
+                {
+                    throw new MessagePackSerializationException("Expected a float payload");
+                }
+                return code == MessagePackCode.Float32
                     ? reader.ReadSingle()
                     : reader.ReadDouble();
 
@@ -122,7 +140,7 @@ internal static class MsgpackHelper
                 return reader.ReadString();
 
             case MessagePackType.Binary:
-                return reader.ReadBytes()?.ToArray();
+                return reader.ReadBinary();
 
             case MessagePackType.Array:
                 {
@@ -138,7 +156,7 @@ internal static class MsgpackHelper
             case MessagePackType.Map:
                 {
                     var count = reader.ReadMapHeader();
-                    var dict = new Dictionary<string, object?>((int)count);
+                    var dict = new Dictionary<string, object?>(count);
                     for (var i = 0; i < count; i++)
                     {
                         var key = ReadObject(ref reader);

@@ -264,6 +264,7 @@ async fn open_accept(channel: &str) -> Result<(BroadcastChannelSend, BroadcastCh
         Some(id) => id,
         None => return Err(TransportError::ConnectionLost("base channel closed".into())),
     };
+    base.set_onmessage(None);
     drop(base_handler);
     drop(base);
 

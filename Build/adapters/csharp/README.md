@@ -1,7 +1,7 @@
 # Saikuro C# adapter
 
 C# adapter for the [Saikuro](https://github.com/Nisoku/Saikuro) cross-language
-IPC fabric. Targets `net8.0`, `netstandard2.0`, and `netstandard2.1`, including
+IPC fabric. Targets `net10.0`, including
 Blazor WebAssembly (use `WebSocketTransport` or `InMemoryTransport` in-browser;
 TCP and Unix socket require a native target).
 

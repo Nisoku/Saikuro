@@ -53,7 +53,7 @@ Requires Python 3.11+.
 dotnet add package Saikuro
 ```
 
-Requires .NET 8+. Supports Blazor WASM via broadcast channel transport.
+Requires .NET 10+. Supports Blazor WASM via broadcast channel transport.
 
 == tab "Rust"
 

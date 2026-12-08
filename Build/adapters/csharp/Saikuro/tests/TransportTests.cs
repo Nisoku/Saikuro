@@ -78,7 +78,7 @@ public class InMemoryTransportTests
         {
             var msg = await b.RecvAsync();
             Assert.NotNull(msg);
-            // MessagePack round-trips int as long via ContractlessResolver.
+            // MsgpackHelper decodes every integer as Int64.
             Assert.Equal(expected, Convert.ToInt64(msg!["n"]));
         }
     }

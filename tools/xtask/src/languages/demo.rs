@@ -330,11 +330,11 @@ pub(super) fn demo_wasm_csharp() -> anyhow::Result<()> {
 
     let bin_dir = cs_dir().join("bin").join("Release");
     let bundle = bin_dir
-        .join("net8.0")
+        .join("net10.0")
         .join("browser-wasm")
         .join("AppBundle")
         .join("_framework");
-    let fallback = bin_dir.join("net8.0").join("browser-wasm").join("publish");
+    let fallback = bin_dir.join("net10.0").join("browser-wasm").join("publish");
     let publish_dir = if bundle.is_dir() { bundle } else { fallback };
     if !publish_dir.is_dir() {
         anyhow::bail!("publish output not found: {}", publish_dir.display());
@@ -364,20 +364,29 @@ pub(super) fn demo_wasm_python() -> anyhow::Result<()> {
     let dist = paths::public_wasm_dir().join("python");
     std::fs::create_dir_all(&dist)?;
 
-    run::run(
+    // Drop wheels from previous builds
+    for entry in std::fs::read_dir(&dist).with_context(|| format!("read {}", dist.display()))? {
+        let path = entry?.path();
+        if path.extension().and_then(|ext| ext.to_str()) == Some("whl") {
+            std::fs::remove_file(&path).with_context(|| format!("rm {}", path.display()))?;
+        }
+    }
+
+    run::run_with_env(
         &root(),
         "python3",
         [
             "-m",
             "pip",
             "wheel",
+            "--no-cache-dir",
             "--no-deps",
-            "--no-binary",
-            "msgpack",
+            "--no-binary=:all:",
             "--wheel-dir",
             dist.display().to_string().as_str(),
             "msgpack==1.2.1",
         ],
+        [("MSGPACK_PUREPYTHON", "1")],
     )
     .with_context(|| "msgpack pure-python wheel")?;
 

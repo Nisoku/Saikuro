@@ -20,6 +20,33 @@ where
     Ok(())
 }
 
+/// Run a program to completion with extra environment variables, forwarding
+/// its stdio. Fails with the exit status on a non-zero return.
+pub fn run_with_env<I, S, E, K, V>(
+    cwd: &Path,
+    program: &str,
+    args: I,
+    envs: E,
+) -> anyhow::Result<()>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<OsStr>,
+    E: IntoIterator<Item = (K, V)>,
+    K: AsRef<OsStr>,
+    V: AsRef<OsStr>,
+{
+    let status = Command::new(program)
+        .args(args)
+        .envs(envs)
+        .current_dir(cwd)
+        .status()
+        .map_err(|e| anyhow::anyhow!("failed to spawn {program}: {e}"))?;
+    if !status.success() {
+        anyhow::bail!("{program} exited with {status}");
+    }
+    Ok(())
+}
+
 /// Run a program, capturing stdout+stderr. Never throws on a non-zero exit.
 pub fn run_capture<I, S>(cwd: &Path, program: &str, args: I) -> anyhow::Result<Output>
 where

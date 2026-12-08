@@ -34,7 +34,7 @@ Full featured with Provider, Client, typed schema, and storage backend access.
 :::
 ::: grid
 ::: card "C#" icon:hash
-.NET 8+ with Blazor WASM support. BroadcastChannel transport for browser hosting.
+.NET 10+ with Blazor WASM support. BroadcastChannel transport for browser hosting.
 
 ::: button "C# API" ./csharp/ icon:code
 ::: button "Examples" ./csharp/examples.md icon:terminal
