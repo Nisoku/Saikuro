@@ -38,7 +38,7 @@ name = "ring"
 expression = "MIT AND ISC AND OpenSSL"
 license-files = [{ path = "LICENSE", hash = 0x0d99693a }]
 
-# Vendor/local graphitesql licenses itself under the SQLite blessing (public
+# graphitesql licenses itself under the SQLite blessing (public
 # domain), which has no SPDX ID.
 [[licenses.clarify]]
 name = "graphitesql"
