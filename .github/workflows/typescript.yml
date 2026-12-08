@@ -52,7 +52,7 @@ jobs:
           cache-dependency-path: Build/adapters/typescript/package-lock.json
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

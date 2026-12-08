@@ -52,7 +52,7 @@ jobs:
           version: "0.6.0"
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Setup xtask deps
         run: cargo xtask setup
       - name: Adapter setup

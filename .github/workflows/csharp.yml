@@ -43,7 +43,7 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"

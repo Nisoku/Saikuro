@@ -63,7 +63,7 @@ jobs:
           toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Setup xtask deps
         run: cargo xtask setup
       - name: Check for outdated dependencies
