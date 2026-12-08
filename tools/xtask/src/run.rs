@@ -60,6 +60,29 @@ where
         .map_err(|e| anyhow::anyhow!("failed to spawn {program}: {e}"))
 }
 
+/// Run a program with extra environment variables, capturing stdout+stderr.
+/// Never throws on a non-zero exit.
+pub fn run_capture_with_env<I, S, E, K, V>(
+    cwd: &Path,
+    program: &str,
+    args: I,
+    envs: E,
+) -> anyhow::Result<Output>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<OsStr>,
+    E: IntoIterator<Item = (K, V)>,
+    K: AsRef<OsStr>,
+    V: AsRef<OsStr>,
+{
+    Command::new(program)
+        .args(args)
+        .envs(envs)
+        .current_dir(cwd)
+        .output()
+        .map_err(|e| anyhow::anyhow!("failed to spawn {program}: {e}"))
+}
+
 /// Run a program, capturing stdout+stderr, and fail with both streams dumped
 /// into the error if it exits non-zero.
 pub fn run_capture_ok<I, S>(cwd: &Path, program: &str, args: I) -> anyhow::Result<Output>

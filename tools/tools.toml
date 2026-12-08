@@ -75,7 +75,7 @@ source = "binstall"
 [[tools]]
 name = "wasm-bindgen"
 pkg = "wasm-bindgen-cli"
-version = "0.2.128"
+version = "0.2.130"
 bin = "wasm-bindgen"
 source = "binstall"
 also = ["wasm-bindgen-test-runner"]

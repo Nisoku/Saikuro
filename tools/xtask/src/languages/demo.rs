@@ -4,7 +4,9 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Context;
 
-use super::{collect_recursive, run_fix_step, run_formatter};
+use super::{
+    collect_recursive, run_fix_step, run_fix_step_with_env, run_formatter, run_formatter_with_env,
+};
 use crate::{paths, run};
 
 pub(super) fn demo_dir() -> PathBuf {
@@ -188,22 +190,24 @@ fn rust_wasm_format() -> anyhow::Result<()> {
 
 fn csharp_format_check() -> anyhow::Result<()> {
     let project = cs_dir().join("InsightLab.csproj").display().to_string();
-    run_fix_step(
+    run_fix_step_with_env(
         "Demo C#",
         &cs_dir(),
         "dotnet",
         &["format", project.as_str(), "--verify-no-changes"],
         &["format", project.as_str()],
+        &[("MSBuildEnableWorkloadResolver", "false")],
     )
 }
 
 fn csharp_format() -> anyhow::Result<()> {
     let project = cs_dir().join("InsightLab.csproj").display().to_string();
-    run_formatter(
+    run_formatter_with_env(
         "Demo C#",
         &cs_dir(),
         "dotnet",
         &["format", project.as_str()],
+        &[("MSBuildEnableWorkloadResolver", "false")],
     )
 }
 
@@ -391,12 +395,7 @@ pub(super) fn demo_wasm_python() -> anyhow::Result<()> {
     run::run(
         &paths::adapters_dir().join("python"),
         "uv",
-        [
-            "build",
-            "--wheel",
-            "--out-dir",
-            staging_path.as_str(),
-        ],
+        ["build", "--wheel", "--out-dir", staging_path.as_str()],
     )
     .with_context(|| "saikuro python wheel")?;
 
@@ -434,9 +433,7 @@ pub(super) fn demo_wasm_python() -> anyhow::Result<()> {
         }
     }
     for wheel in wheels {
-        let filename = wheel
-            .file_name()
-            .context("staged wheel has no filename")?;
+        let filename = wheel.file_name().context("staged wheel has no filename")?;
         let published = dist.join(filename);
         std::fs::rename(&wheel, &published).with_context(|| {
             format!(
