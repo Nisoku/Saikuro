@@ -23,11 +23,14 @@ jobs:
       - uses: taiki-e/install-action@just
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -54,11 +57,12 @@ jobs:
         run: cargo xtask lang c check
       - name: C++ adapter gate
         run: cargo xtask lang cpp check
-      - name: Gates (deny, audit, geiger, typos, spellcheck, deadlinks)
+      - name: Gates (deny, audit, geiger, outdated, typos, spellcheck, deadlinks)
         run: |
           cargo xtask deny
           cargo xtask audit
           cargo xtask geiger
+          cargo xtask outdated
           cargo xtask typos
           cargo xtask spellcheck
           cargo xtask deadlinks

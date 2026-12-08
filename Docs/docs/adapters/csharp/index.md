@@ -3,7 +3,7 @@ title: "C# Adapter"
 description: "Saikuro adapter for .NET and Blazor WASM"
 ---
 
-The C# adapter supports .NET 8+ with full async/await and Blazor WASM via BroadcastChannel transport.
+The C# adapter supports .NET 10+ with full async/await and Blazor WASM via BroadcastChannel transport.
 
 ## Installation
 

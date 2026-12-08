@@ -55,5 +55,6 @@ just demo clean    # remove node_modules, dist, generated WASM
 
 - Rust toolchain + `wasm-pack`
 - Emscripten (`emcc` + `em++`) for C/C++
-- .NET 8 SDK for C# WASM
+- .NET 10 SDK for C# WASM, plus the `wasm-tools` workload
+  (`dotnet workload install wasm-tools`)
 - Node 24+

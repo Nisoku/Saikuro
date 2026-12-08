@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <TargetFrameworks>net8.0;netstandard2.0;netstandard2.1</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <FeatureInit>true</FeatureInit>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>12</LangVersion>
+    <LangVersion>14</LangVersion>
     <RootNamespace>Saikuro</RootNamespace>
     <AssemblyName>Saikuro</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -17,7 +16,7 @@
     <Authors>NellowTCS</Authors>
     <Company>Saikuro</Company>
     <Product>Saikuro</Product>
-    <Description>C# adapter for the Saikuro cross-language invocation fabric. Supports net8.0, netstandard, and Blazor WebAssembly.</Description>
+    <Description>C# adapter for the Saikuro cross-language invocation fabric. Targets net10.0 and Blazor WebAssembly.</Description>
     <Copyright>Copyright (c) 2026 NellowTCS and Saikuro Contributors</Copyright>
     <RepositoryUrl>https://github.com/Nisoku/Saikuro</RepositoryUrl>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
@@ -29,13 +28,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MessagePack" Version="3.1.9" />
-    <PackageReference Include="System.IO.Pipelines" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+    <PackageReference Include="MessagePack" Version="4.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <PackageReference Include="System.Threading.Channels" Version="8.0.0" />
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
   <ItemGroup>

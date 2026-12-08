@@ -6,13 +6,24 @@ when opening a pull request.
 
 ## Table of Contents
 
-- [Prerequisites](#prerequisites)
-- [Project layout](#project-layout)
-- [Quick setup](#quick-setup)
-- [Building](#building)
-- [Running the tests](#running-the-tests)
-- [Code style](#code-style)
-- [Opening a pull request](#opening-a-pull-request)
+- [Contributing to Saikuro](#contributing-to-saikuro)
+  - [Table of Contents](#table-of-contents)
+  - [Prerequisites](#prerequisites)
+  - [Project layout](#project-layout)
+  - [Quick setup](#quick-setup)
+    - [Using just](#using-just)
+    - [Dev Container (VS Code)](#dev-container-vs-code)
+  - [Building](#building)
+    - [Rust workspace](#rust-workspace)
+    - [TypeScript adapter](#typescript-adapter)
+    - [Python adapter](#python-adapter)
+    - [C# adapter](#c-adapter)
+  - [Running the tests](#running-the-tests)
+    - [Everything (recommended)](#everything-recommended)
+    - [Per-language checks](#per-language-checks)
+    - [Individual subcommands](#individual-subcommands)
+  - [Code style](#code-style)
+  - [Opening a pull request](#opening-a-pull-request)
 
 ---
 
@@ -25,7 +36,7 @@ when opening a pull request.
 | Python          | 3.11              | Required for the Python adapter                       |
 | uv              | latest            | Python package manager                                |
 | just            | latest            | Task runner                                           |
-| .NET SDK        | 8.0               | Required for the C# adapter                           |
+| .NET SDK        | 10.0              | Required for the C# adapter                           |
 | C toolchain     | -                 | Required for the C adapter (`clang` or `gcc`)         |
 | CMake           | 3.20              | Required for the C++ header tests                     |
 | wasm-pack       | latest            | Required for WASM tests (`cargo install wasm-pack`)   |

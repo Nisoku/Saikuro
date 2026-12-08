@@ -52,6 +52,29 @@ fn run_fix_step(
     anyhow::bail!("{label} failed")
 }
 
+fn run_fix_step_with_env(
+    label: &str,
+    cwd: &std::path::Path,
+    program: &str,
+    check_args: &[&str],
+    fix_args: &[&str],
+    envs: &[(&str, &str)],
+) -> anyhow::Result<()> {
+    let out = run::run_capture_with_env(cwd, program, check_args, envs.iter().copied())
+        .with_context(|| format!("{label} check"))?;
+    if out.status.success() {
+        return Ok(());
+    }
+    std::io::stdout().write_all(&out.stdout)?;
+    std::io::stderr().write_all(&out.stderr)?;
+    if !ci() {
+        run::run_with_env(cwd, program, fix_args, envs.iter().copied())
+            .with_context(|| format!("{label} auto-fix"))?;
+        println!("[WARN] {label} issues auto-fixed. Stage changes before committing.");
+    }
+    anyhow::bail!("{label} failed")
+}
+
 /// Formatting verb: run the fixer, never the check.
 fn run_formatter(
     label: &str,
@@ -60,6 +83,17 @@ fn run_formatter(
     fix_args: &[&str],
 ) -> anyhow::Result<()> {
     run::run(cwd, program, fix_args).with_context(|| format!("{label} format"))
+}
+
+fn run_formatter_with_env(
+    label: &str,
+    cwd: &std::path::Path,
+    program: &str,
+    fix_args: &[&str],
+    envs: &[(&str, &str)],
+) -> anyhow::Result<()> {
+    run::run_with_env(cwd, program, fix_args, envs.iter().copied())
+        .with_context(|| format!("{label} format"))
 }
 
 fn collect_recursive(dir: &std::path::Path, patterns: &[&str]) -> Vec<PathBuf> {

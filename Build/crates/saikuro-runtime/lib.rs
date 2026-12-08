@@ -71,7 +71,7 @@ pub use wasm::*;
     target_family = "wasm"
 ))]
 #[global_allocator]
-static HEAP: talc::TalckWasm = unsafe { talc::TalckWasm::new_global() };
+static HEAP: talc::wasm::WasmDynamicTalc = talc::wasm::new_wasm_dynamic_allocator();
 
 /// Prepare the no_std heap.
 #[cfg(all(

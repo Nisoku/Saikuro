@@ -1,6 +1,6 @@
 [rust]
-toolchain = "1.98.1"
-nightly_channel = "nightly-2026-09-17"
+toolchain = "1.100.1"
+nightly_channel = "nightly-2026-12-07"
 
 [[tools]]
 name = "nextest"
@@ -58,13 +58,12 @@ version = "0.9.1"
 bin = "cargo-llvm-cov"
 source = "binstall"
 
-# TODO: Disabled until kbknapp/cargo-outdated#444 merges
-# [[tools]]
-# name = "outdated"
-# pkg = "cargo-outdated"
-# version = "0.19.0"
-# bin = "cargo-outdated"
-# source = "binstall"
+[[tools]]
+name = "outdated"
+pkg = "cargo-outdated"
+version = "0.20.0"
+bin = "cargo-outdated"
+source = "binstall"
 
 [[tools]]
 name = "wasm-pack"
@@ -76,7 +75,7 @@ source = "binstall"
 [[tools]]
 name = "wasm-bindgen"
 pkg = "wasm-bindgen-cli"
-version = "0.2.128"
+version = "0.2.130"
 bin = "wasm-bindgen"
 source = "binstall"
 also = ["wasm-bindgen-test-runner"]

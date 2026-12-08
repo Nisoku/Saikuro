@@ -43,7 +43,7 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
           components: clippy, rustfmt
       - uses: actions/setup-node@v4
         with:
@@ -52,7 +52,7 @@ jobs:
           cache-dependency-path: Build/adapters/typescript/package-lock.json
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

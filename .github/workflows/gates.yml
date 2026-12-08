@@ -47,10 +47,10 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Setup xtask deps
         run: cargo xtask setup
       - name: Run geiger
@@ -65,10 +65,10 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Setup xtask deps
         run: cargo xtask setup
       - name: Run typos
@@ -83,10 +83,10 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Setup xtask deps
         run: cargo xtask setup
       - name: Run spellcheck
@@ -101,10 +101,10 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Setup xtask deps
         run: cargo xtask setup
       - name: Run deadlinks
@@ -148,6 +148,6 @@ jobs:
           toolchain: ${{ steps.msrv.outputs.toolchain }}
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: Cargo.toml
+          workspaces: ". -> target"
       - name: Run msrv gate
         run: cargo xtask msrv

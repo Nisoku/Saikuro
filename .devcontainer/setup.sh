@@ -31,10 +31,10 @@ fi
 
 # .NET SDK (C# adapter)
 if ! command -v dotnet >/dev/null 2>&1; then
-    echo "Installing .NET SDK 8.0..."
+    echo "Installing .NET SDK 10.0..."
     curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
     chmod +x /tmp/dotnet-install.sh
-    /tmp/dotnet-install.sh --channel 8.0
+    /tmp/dotnet-install.sh --channel 10.0
     rm /tmp/dotnet-install.sh
 fi
 export PATH="$HOME/.dotnet:$PATH"

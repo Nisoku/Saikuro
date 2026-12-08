@@ -38,7 +38,7 @@ default-panic-handler = ["saikuro/default-panic-handler"]
 saikuro = { workspace = true, default-features = false }
 saikuro-exec = { workspace = true, default-features = false }
 serde_json = { workspace = true, features = ["alloc"] }
-spin = "0.12.3"
+spin = "0.12"
 anyhow = { workspace = true, optional = true }
 clap = { version = "4.5", features = ["derive"], optional = true }
 regex = { version = "1.11", optional = true }

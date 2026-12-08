@@ -45,8 +45,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
           components: rustfmt
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
 
       - uses: actions/setup-python@v5
         with:
@@ -67,7 +71,7 @@ jobs:
       - name: Format every language
         run: cargo xtask format
 
-      # Re-resolving each workspace repairs Dependabot-edited changes; 
+      # Re-resolving each workspace repairs Dependabot-edited changes;
       # cargo leaves consistent lockfiles byte-identical, so healthy PRs produce no diff.
       - name: Sync cargo lockfiles
         run: |

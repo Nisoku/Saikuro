@@ -24,7 +24,7 @@ edition = "2021"
 authors = ["NellowTCS"]
 license = "Apache-2.0"
 repository = "https://github.com/Nisoku/Saikuro"
-rust-version = "1.92"
+rust-version = "1.95"
 
 [workspace.dependencies]
 # Serialization
@@ -36,7 +36,7 @@ serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
 serde_bytes = { version = "0.11", default-features = false, features = [
     "alloc",
 ] }
-messagepack-serde = { version = "0.2.4", default-features = false, features = [
+messagepack-serde = { version = "0.2", default-features = false, features = [
     "alloc",
 ] }
 bytes = { version = "1.12", default-features = false, features = [
@@ -75,10 +75,10 @@ tracing-subscriber = { version = "0.3", features = [
     "json",
 ] }
 
-embassy-sync = { version = "0.8", default-features = false }
+embassy-sync = { version = "0.9", default-features = false }
 embassy-time = { version = "0.5", default-features = false }
 embassy-futures = { version = "0.1", default-features = false }
-embassy-net = { version = "0.8", default-features = false }
+embassy-net = { version = "0.9", default-features = false }
 embedded-storage-async = { version = "0.4", default-features = false }
 sequential-storage = { version = "8", default-features = false, features = [
     "alloc",
@@ -88,7 +88,7 @@ thiserror = { version = "2", default-features = false }
 anyhow = "1.0"
 
 dashmap = "7.0.0-rc2"
-parking_lot = "0.12"
+parking_lot = "0.13"
 spin = { version = "0.12", default-features = false, features = [
     "mutex",
     "spin_mutex",
@@ -107,19 +107,19 @@ tokio-util = { version = "0.7", default-features = false }
 
 # Embassy executor
 embassy-executor = { version = "0.10", default-features = false }
-embassy-net-driver-channel = "0.4"
+embassy-net-driver-channel = "0.5"
 critical-section = { version = "1" }
 embassy-time-driver = { version = "0.2", default-features = false }
 
 # WASM
-console_error_panic_hook = "0.1.7"
-wasm-bindgen = "0.2.128"
-wasm-bindgen-futures = "0.4.78"
-js-sys = "0.3.105"
-web-sys = "0.3.105"
-wasm-bindgen-test = "0.3.78"
+console_error_panic_hook = "0.1"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = "0.3"
+wasm-bindgen-test = "0.3"
 send_wrapper = "0.6"
-web-time = { version = "1.1.0", default-features = false }
+web-time = { version = "1", default-features = false }
 
 # Embedded
 embedded-io-async = { version = "0.7", default-features = false }
@@ -131,12 +131,12 @@ cortex-m = { version = "0.7", default-features = false, features = [
 ] }
 panic-semihosting = { version = "0.7", default-features = false }
 riscv-rt = { version = "0.18", default-features = false }
-riscv = { version = "0.12", default-features = false, features = [
+riscv = { version = "0.16", default-features = false, features = [
     "critical-section-single-hart",
 ] }
 
 # WASM Alloc
-talc = { version = "4", default-features = false, features = ["lock_api"] }
+talc = { version = "5", default-features = false }
 
 # WebSocket
 tokio-tungstenite = { version = "0.30", default-features = false }
@@ -152,8 +152,8 @@ rand_core_06 = { package = "rand_core", version = "0.6", default-features = fals
 
 # Storage backends
 sled = "0.34"
-graphitesql = { version = "0.1.7", default-features = false }
-wit-bindgen = "0.46"
+graphitesql = { version = "0.1.8", default-features = false }
+wit-bindgen = "0.64"
 wasi = "0.14"
 wasip1 = "1"
 
@@ -178,16 +178,6 @@ saikuro-random = { path = "Build/crates/saikuro-random", default-features = fals
 saikuro-event = { path = "Build/crates/saikuro-event", default-features = false }
 saikuro = { path = "Build/adapters/rust", default-features = false }
 
-# TODO: waiting for release of `embassy-time` 
-[patch.crates-io]
-embassy-time = { git = "https://github.com/embassy-rs/embassy", rev = "73b44d7e867a371d0870a84624fea66a8b00f713" }
-embassy-time-driver = { git = "https://github.com/embassy-rs/embassy", rev = "73b44d7e867a371d0870a84624fea66a8b00f713" }
-embassy-time-queue-utils = { git = "https://github.com/embassy-rs/embassy", rev = "73b44d7e867a371d0870a84624fea66a8b00f713" }
-
-# Forked graphitesql with open_memory_with_page_size (adds a tunable page
-# size for in-memory databases on memory-constrained targets).
-graphitesql = { path = "vendor/graphitesql" }
-
 [profile.qemu]
 inherits = "release"
 opt-level = "z"
@@ -204,4 +194,3 @@ incremental = false
 inherits = "qemu"
 strip = "none"
 debug = true
-

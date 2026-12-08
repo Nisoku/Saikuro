@@ -1,20 +1,27 @@
+use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use async_trait::async_trait;
 use bytes::Bytes;
 use wasi::filesystem::{
-    self, Descriptor, DescriptorFlags, DirectoryEntry, Error as FsError, OpenFlags, PathFlags,
+    preopens,
+    types::{
+        Descriptor, DescriptorFlags, DirectoryEntry, ErrorCode as FsError, OpenFlags, PathFlags,
+    },
 };
 use wasi::io::streams::{InputStream, OutputStream, StreamError};
 
 use crate::shared::config::StorageConfig;
 use crate::shared::traits::{FileBackend, KeyValueBackend, StorageBackend};
-use saikuro_event::{Result, SaikuroError};
+use saikuro_event::{IoError, IoErrorKind, Result, SaikuroError};
 
 mod bindings {
     wit_bindgen::generate!({
         world: "saikuro-kv",
         path: "wasi/wit",
+        with: {
+            "wasi:keyvalue/store@0.2.0-draft2": generate,
+        },
     });
 }
 
@@ -30,15 +37,18 @@ fn bucket_for(namespace: &str) -> Result<kv::Bucket> {
 }
 
 fn map_kv_err(e: kv::Error) -> SaikuroError {
-    SaikuroError::backend_unavailable(format!("wasi:keyvalue: {e:?}"))
+    SaikuroError::backend_not_available(format!("wasi:keyvalue: {e:?}"))
 }
 
 fn map_fs_err(e: FsError) -> SaikuroError {
-    SaikuroError::backend_unavailable(format!("wasi:filesystem: {e:?}"))
+    SaikuroError::backend_not_available(format!("wasi:filesystem: {e:?}"))
 }
 
 fn map_stream_err(e: StreamError) -> SaikuroError {
-    SaikuroError::io(format!("wasi:streams: {e:?}"))
+    SaikuroError::Io(IoError {
+        kind: IoErrorKind::Other,
+        message: Some(format!("wasi:streams: {e:?}")),
+    })
 }
 
 /// Key-value storage backed by the host `wasi:keyvalue` store.
@@ -106,7 +116,7 @@ impl KeyValueBackend for WasiKvStore {
         let mut out = Vec::new();
         let mut cursor = None;
         loop {
-            let resp = bucket.list_keys(cursor.clone()).map_err(map_kv_err)?;
+            let resp = bucket.list_keys(cursor.as_deref()).map_err(map_kv_err)?;
             out.extend(resp.keys);
             match resp.cursor {
                 Some(next) => cursor = Some(next),
@@ -162,10 +172,13 @@ impl WasiFileStore {
 
     /// The first preopened directory is the store root.
     fn root(&self) -> Result<Descriptor> {
-        let (descriptors, _) = filesystem::preopens().map_err(map_fs_err)?;
-        descriptors.into_iter().next().ok_or_else(|| {
-            SaikuroError::backend_unavailable("wasi:filesystem has no preopened directory")
-        })
+        preopens::get_directories()
+            .into_iter()
+            .next()
+            .map(|(descriptor, _)| descriptor)
+            .ok_or_else(|| {
+                SaikuroError::backend_not_available("wasi:filesystem has no preopened directory")
+            })
     }
 }
 
@@ -175,18 +188,70 @@ impl Default for WasiFileStore {
     }
 }
 
+impl KeyValueBackend for WasiFileStore {
+    fn config(&self) -> &StorageConfig {
+        &self.config
+    }
+
+    async fn exists(&self, _namespace: &str, _key: &str) -> Result<bool> {
+        Ok(false)
+    }
+
+    async fn get(&self, _namespace: &str, _key: &str) -> Result<Option<Bytes>> {
+        Ok(None)
+    }
+
+    async fn put(&self, _namespace: &str, _key: &str, _value: Bytes) -> Result<()> {
+        Err(SaikuroError::OperationNotSupported(
+            "WasiFileStore does not support key-value operations".into(),
+        ))
+    }
+
+    async fn delete(&self, _namespace: &str, _key: &str) -> Result<()> {
+        Err(SaikuroError::OperationNotSupported(
+            "WasiFileStore does not support key-value operations".into(),
+        ))
+    }
+
+    async fn list_keys(&self, _namespace: &str) -> Result<Vec<String>> {
+        Ok(Vec::new())
+    }
+
+    async fn list_namespaces(&self) -> Result<Vec<String>> {
+        Ok(Vec::new())
+    }
+
+    async fn create_namespace(&self, _namespace: &str) -> Result<()> {
+        Err(SaikuroError::OperationNotSupported(
+            "WasiFileStore does not support key-value operations".into(),
+        ))
+    }
+
+    async fn delete_namespace(&self, _namespace: &str) -> Result<()> {
+        Err(SaikuroError::OperationNotSupported(
+            "WasiFileStore does not support key-value operations".into(),
+        ))
+    }
+
+    async fn clear_namespace(&self, _namespace: &str) -> Result<()> {
+        Err(SaikuroError::OperationNotSupported(
+            "WasiFileStore does not support key-value operations".into(),
+        ))
+    }
+}
+
 #[async_trait(?Send)]
 impl FileBackend for WasiFileStore {
     async fn read_file(&self, path: &str) -> Result<Bytes> {
         let root = self.root()?;
-        let desc = filesystem::open_at(
-            &root,
-            PathFlags::default(),
-            path,
-            OpenFlags::empty(),
-            DescriptorFlags::READ,
-        )
-        .map_err(map_fs_err)?;
+        let desc = root
+            .open_at(
+                PathFlags::empty(),
+                path,
+                OpenFlags::empty(),
+                DescriptorFlags::READ,
+            )
+            .map_err(map_fs_err)?;
         let stream: InputStream = desc.read_via_stream(0).map_err(map_fs_err)?;
         let mut out = Vec::new();
         loop {
@@ -200,14 +265,14 @@ impl FileBackend for WasiFileStore {
 
     async fn write_file(&self, path: &str, content: Bytes) -> Result<()> {
         let root = self.root()?;
-        let desc = filesystem::open_at(
-            &root,
-            PathFlags::default(),
-            path,
-            OpenFlags::CREATE | OpenFlags::TRUNCATE,
-            DescriptorFlags::READ | DescriptorFlags::WRITE,
-        )
-        .map_err(map_fs_err)?;
+        let desc = root
+            .open_at(
+                PathFlags::empty(),
+                path,
+                OpenFlags::CREATE | OpenFlags::TRUNCATE,
+                DescriptorFlags::READ | DescriptorFlags::WRITE,
+            )
+            .map_err(map_fs_err)?;
         let stream: OutputStream = desc.write_via_stream(0).map_err(map_fs_err)?;
         stream.write(&content).map_err(map_stream_err)?;
         stream.flush().map_err(map_stream_err)
@@ -215,14 +280,14 @@ impl FileBackend for WasiFileStore {
 
     async fn append_file(&self, path: &str, content: Bytes) -> Result<()> {
         let root = self.root()?;
-        let desc = filesystem::open_at(
-            &root,
-            PathFlags::default(),
-            path,
-            OpenFlags::CREATE,
-            DescriptorFlags::READ | DescriptorFlags::WRITE,
-        )
-        .map_err(map_fs_err)?;
+        let desc = root
+            .open_at(
+                PathFlags::empty(),
+                path,
+                OpenFlags::CREATE,
+                DescriptorFlags::READ | DescriptorFlags::WRITE,
+            )
+            .map_err(map_fs_err)?;
         let stream: OutputStream = desc.append_via_stream().map_err(map_fs_err)?;
         stream.write(&content).map_err(map_stream_err)?;
         stream.flush().map_err(map_stream_err)
@@ -235,42 +300,40 @@ impl FileBackend for WasiFileStore {
 
     async fn file_exists(&self, path: &str) -> Result<bool> {
         let root = self.root()?;
-        match filesystem::open_at(
-            &root,
-            PathFlags::default(),
+        match root.open_at(
+            PathFlags::empty(),
             path,
             OpenFlags::empty(),
             DescriptorFlags::READ,
         ) {
             Ok(_) => Ok(true),
-            Err(_) => Ok(false),
+            Err(FsError::NoEntry) => Ok(false),
+            Err(error) => Err(map_fs_err(error)),
         }
     }
 
     async fn list_dir(&self, path: &str) -> Result<Vec<String>> {
         let root = self.root()?;
-        let dir = filesystem::open_at(
-            &root,
-            PathFlags::default(),
-            path,
-            OpenFlags::DIRECTORY,
-            DescriptorFlags::READ,
-        )
-        .map_err(map_fs_err)?;
+        let dir = root
+            .open_at(
+                PathFlags::empty(),
+                path,
+                OpenFlags::DIRECTORY,
+                DescriptorFlags::READ,
+            )
+            .map_err(map_fs_err)?;
         let mut out = Vec::new();
-        let mut cookie = 0u64;
+        let entries = dir.read_directory().map_err(map_fs_err)?;
         loop {
-            let entries: Vec<DirectoryEntry> = dir.readdir(0, cookie, 4096).map_err(map_fs_err)?;
-            if entries.is_empty() {
+            let entry: Option<DirectoryEntry> =
+                entries.read_directory_entry().map_err(map_fs_err)?;
+            let Some(entry) = entry else {
                 break;
+            };
+            if entry.name == "." || entry.name == ".." {
+                continue;
             }
-            for entry in entries {
-                if entry.name == "." || entry.name == ".." {
-                    continue;
-                }
-                out.push(entry.name);
-            }
-            cookie += entries.len() as u64;
+            out.push(entry.name);
         }
         Ok(out)
     }
