@@ -262,7 +262,19 @@ pub fn geiger(update: bool) -> anyhow::Result<()> {
 
 pub fn outdated() -> anyhow::Result<()> {
     require("cargo-outdated")?;
-    run::run(&root(), "cargo", ["outdated", "--exit-code", "1"]).with_context(|| "cargo outdated")
+    // Legacy compatibility versions remain required by embedded HAL and websocket
+    run::run(
+        &root(),
+        "cargo",
+        [
+            "outdated",
+            "--exit-code",
+            "1",
+            "--ignore",
+            "rand_core,embedded-hal,nb,void",
+        ],
+    )
+    .with_context(|| "cargo outdated")
 }
 
 pub fn spellcheck() -> anyhow::Result<()> {

@@ -29,7 +29,7 @@ static CELL: CellWrapper = CellWrapper(CriticalSectionMutex::new(RefCell::new(No
 /// it must be dropped once `block_on` has claimed the value. Reentrancy, the
 /// only way two owners could overlap, panics at `block_on` entry.
 pub(crate) fn cell_ptr() -> *mut OutputCell {
-    CELL.0.lock(core::cell::RefCell::as_ptr)
+    CELL.0.lock(|cell| cell.as_ptr())
 }
 
 /// Drop any value left in the cell by an earlier `block_on`.

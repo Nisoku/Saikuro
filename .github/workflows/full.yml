@@ -57,11 +57,12 @@ jobs:
         run: cargo xtask lang c check
       - name: C++ adapter gate
         run: cargo xtask lang cpp check
-      - name: Gates (deny, audit, geiger, typos, spellcheck, deadlinks)
+      - name: Gates (deny, audit, geiger, outdated, typos, spellcheck, deadlinks)
         run: |
           cargo xtask deny
           cargo xtask audit
           cargo xtask geiger
+          cargo xtask outdated
           cargo xtask typos
           cargo xtask spellcheck
           cargo xtask deadlinks

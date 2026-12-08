@@ -48,6 +48,10 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -217,7 +217,7 @@ fn extract_schema(source: &str, namespace: &str) -> Result<Value, String> {
                 let trait_name = impl_block
                     .trait_
                     .as_ref()
-                    .and_then(|(_, path, _)| path.segments.last().map(|s| s.ident.to_string()));
+                    .and_then(|(path, _)| path.segments.last().map(|s| s.ident.to_string()));
                 for impl_item in impl_block.items {
                     if let ImplItem::Fn(method) = impl_item {
                         let key = match &trait_name {
