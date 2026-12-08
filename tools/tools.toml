@@ -58,13 +58,12 @@ version = "0.9.1"
 bin = "cargo-llvm-cov"
 source = "binstall"
 
-# TODO: Disabled until kbknapp/cargo-outdated#444 merges
-# [[tools]]
-# name = "outdated"
-# pkg = "cargo-outdated"
-# version = "0.19.0"
-# bin = "cargo-outdated"
-# source = "binstall"
+[[tools]]
+name = "outdated"
+pkg = "cargo-outdated"
+version = "0.20.0"
+bin = "cargo-outdated"
+source = "binstall"
 
 [[tools]]
 name = "wasm-pack"

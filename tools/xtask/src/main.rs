@@ -82,9 +82,8 @@ enum Command {
         #[arg(long)]
         update: bool,
     },
-    // TODO: Disabled until kbknapp/cargo-outdated#444 merges
-    // /// cargo-outdated with a failure on any drift.
-    // Outdated,
+    /// cargo-outdated with a failure on any drift.
+    Outdated,
     /// cargo-spellcheck doc spell analysis.
     Spellcheck,
     /// rustdoc intra-doc link gate.
@@ -246,7 +245,7 @@ impl Command {
             Command::Miri => gates::miri(),
             Command::Typos => gates::typos(),
             Command::Geiger { update } => gates::geiger(update),
-            // Command::Outdated => gates::outdated(),
+            Command::Outdated => gates::outdated(),
             Command::Spellcheck => gates::spellcheck(),
             Command::Deadlinks => gates::deadlinks(),
             Command::Msrv => gates::msrv(),
