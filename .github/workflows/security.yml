@@ -45,7 +45,7 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
           components: clippy, rustfmt
       - name: Setup xtask deps
         run: cargo xtask setup
@@ -60,7 +60,7 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.98.1
+          toolchain: 1.100.1
           components: clippy, rustfmt
       - name: Setup xtask deps
         run: cargo xtask setup

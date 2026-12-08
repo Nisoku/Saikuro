@@ -1,6 +1,6 @@
 [rust]
-toolchain = "1.98.1"
-nightly_channel = "nightly-2026-09-17"
+toolchain = "1.100.1"
+nightly_channel = "nightly-2026-12-07"
 
 [[tools]]
 name = "nextest"

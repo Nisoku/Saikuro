@@ -1027,7 +1027,9 @@ dependencies = [
 
 [[package]]
 name = "graphitesql"
-version = "0.1.7"
+version = "0.1.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "494638d0978c70af6c014980a2ea51ca5bf51a2c156662ae905e9758334f7200"
 
 [[package]]
 name = "hash32"
