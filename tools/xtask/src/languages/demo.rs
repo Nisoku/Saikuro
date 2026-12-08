@@ -364,13 +364,11 @@ pub(super) fn demo_wasm_python() -> anyhow::Result<()> {
     let dist = paths::public_wasm_dir().join("python");
     std::fs::create_dir_all(&dist)?;
 
-    // Drop wheels from previous builds
-    for entry in std::fs::read_dir(&dist).with_context(|| format!("read {}", dist.display()))? {
-        let path = entry?.path();
-        if path.extension().and_then(|ext| ext.to_str()) == Some("whl") {
-            std::fs::remove_file(&path).with_context(|| format!("rm {}", path.display()))?;
-        }
-    }
+    let staging = tempfile::Builder::new()
+        .prefix(".python-wheels-")
+        .tempdir_in(&dist)
+        .with_context(|| format!("create wheel staging directory in {}", dist.display()))?;
+    let staging_path = staging.path().display().to_string();
 
     run::run_with_env(
         &root(),
@@ -383,7 +381,7 @@ pub(super) fn demo_wasm_python() -> anyhow::Result<()> {
             "--no-deps",
             "--no-binary=:all:",
             "--wheel-dir",
-            dist.display().to_string().as_str(),
+            staging_path.as_str(),
             "msgpack==1.2.1",
         ],
         [("MSGPACK_PUREPYTHON", "1")],
@@ -397,10 +395,57 @@ pub(super) fn demo_wasm_python() -> anyhow::Result<()> {
             "build",
             "--wheel",
             "--out-dir",
-            dist.display().to_string().as_str(),
+            staging_path.as_str(),
         ],
     )
     .with_context(|| "saikuro python wheel")?;
+
+    let mut wheels = std::fs::read_dir(staging.path())
+        .with_context(|| format!("read {}", staging.path().display()))?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<std::io::Result<Vec<_>>>()
+        .with_context(|| format!("read wheel staging directory {}", staging.path().display()))?
+        .into_iter()
+        .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("whl"))
+        .collect::<Vec<_>>();
+    wheels.sort();
+    let has_msgpack = wheels.iter().any(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("msgpack-"))
+    });
+    let has_saikuro = wheels.iter().any(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("saikuro-"))
+    });
+    if wheels.len() != 2 || !has_msgpack || !has_saikuro {
+        anyhow::bail!(
+            "expected msgpack and saikuro wheels in {}, found: {:?}",
+            staging.path().display(),
+            wheels
+        );
+    }
+
+    for entry in std::fs::read_dir(&dist).with_context(|| format!("read {}", dist.display()))? {
+        let path = entry?.path();
+        if path.extension().and_then(|ext| ext.to_str()) == Some("whl") {
+            std::fs::remove_file(&path).with_context(|| format!("rm {}", path.display()))?;
+        }
+    }
+    for wheel in wheels {
+        let filename = wheel
+            .file_name()
+            .context("staged wheel has no filename")?;
+        let published = dist.join(filename);
+        std::fs::rename(&wheel, &published).with_context(|| {
+            format!(
+                "publish wheel {} to {}",
+                wheel.display(),
+                published.display()
+            )
+        })?;
+    }
 
     std::fs::copy(
         wasm_dir().join("python").join("insight.py"),
