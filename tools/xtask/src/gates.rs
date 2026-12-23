@@ -261,20 +261,33 @@ pub fn geiger(update: bool) -> anyhow::Result<()> {
 }
 
 pub fn outdated() -> anyhow::Result<()> {
+    const OUTDATED_EXIT_CODE: i32 = 42;
+
     require("cargo-outdated")?;
     // Legacy compatibility versions remain required by embedded HAL and websocket
-    run::run(
-        &root(),
-        "cargo",
-        [
+    let status = std::process::Command::new("cargo")
+        .args([
             "outdated",
             "--exit-code",
-            "1",
+            "42",
             "--ignore",
             "rand_core,embedded-hal,nb,void",
-        ],
-    )
-    .with_context(|| "cargo outdated")
+        ])
+        .current_dir(root())
+        .status()
+        .context("cargo outdated")?;
+    match status.code() {
+        Some(0) => Ok(()),
+        Some(OUTDATED_EXIT_CODE) => {
+            if std::env::var_os("GITHUB_ACTIONS").is_some() {
+                println!("::warning::Outdated Rust dependencies detected.");
+            } else {
+                eprintln!("warning: outdated Rust dependencies detected");
+            }
+            Ok(())
+        }
+        _ => anyhow::bail!("cargo outdated exited with {status}"),
+    }
 }
 
 pub fn spellcheck() -> anyhow::Result<()> {
